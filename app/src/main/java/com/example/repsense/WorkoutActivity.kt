@@ -1,6 +1,10 @@
 package com.example.repsense
 
 import android.content.Intent
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -10,18 +14,45 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.sp
 import com.example.repsense.ui.theme.RepSenseTheme
 
 class WorkoutActivity : ComponentActivity() { //separate screen when you press start workout
+
+    var reps = mutableStateOf(0) // holds rep count
+    var wasNear = false // tracks if object was close to sensor
+
+    private lateinit var sensorManager: SensorManager // provides access to the devices hardware sensore
+
+    //handles sensore readings and updates rep progress
+    private val sensorEventListener: SensorEventListener = object : SensorEventListener {
+        override fun onSensorChanged(event: SensorEvent?) {
+            if (event?.sensor?.type == Sensor.TYPE_PROXIMITY) {
+                //current measured distance from the proximity sensor
+                val distance = event.values[0]
+
+                if(distance < event.sensor.maximumRange){
+                wasNear = true //chest is near
+                } else if (wasNear){ // chest went near then far
+                    reps.value = reps.value + 1 // adds one rep and saves it back into reps.value, so the screen updates
+                    wasNear = false
+                }
+            }
+        }
+        //Prints the sensor accuracy when it changes
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
+            print(accuracy)
+        }
+    }
+
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        //initialise the sensor when the actiity is created
+        sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         setContent {
             RepSenseTheme { //applies colours and fonts
 
@@ -30,8 +61,7 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
                 val exercise = intent.getStringExtra("exercise")
                 val target = intent.getIntExtra("target", 0)
 
-                //counts reps starting from zero
-                var reps by rememberSaveable { mutableStateOf(0) }
+
 
                 Column( //stacks all text centrically and vertically
                     modifier = Modifier.fillMaxSize(),
@@ -42,25 +72,48 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
                     Text("Exercise: $exercise")
                     Text("Target: $target reps")
 
-                    Text("$reps", fontSize = 48.sp) //numbers on screen
+                    Text("${reps.value}", fontSize = 48.sp) //numbers on screen
 
                     //each cick of the button increase by 1
-                    Button(onClick = { reps = reps + 1 }) {
+                    Button(onClick = { reps.value = reps.value + 1 }) {
                         Text("+1")
                     }
 
                     //pressing finish button brings u back to home screen
-                    Button(onClick = { finish() }){
+                    Button(onClick = { finish() }) {
                         Text("Finish")
                     }
 
                     //Implicent intent clicking button brings u to a youtube video on how to do the exercise
-                    Button(onClick = { val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=IODxDxX7oi4"))
-                        startActivity(intent) }) {
+                    Button(onClick = {
+                        val intent = Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse("https://www.youtube.com/watch?v=IODxDxX7oi4")
+                        )
+                        startActivity(intent)
+                    }) {
                         Text("Watch form guide")
                     }
                 }
             }
         }
+
+        //checks if sensor exists, then starts listening when screen is visibile
+    } override fun onResume() {
+            super.onResume()
+        if (sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY) != null) {
+            val proximity = sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY)
+            sensorManager.registerListener(
+                sensorEventListener,
+                proximity,
+                SensorManager.SENSOR_DELAY_NORMAL
+            )
+        }
+        }
+
+        //stops listeninng when u leave the screen to save battery
+        override fun onPause() {
+            super.onPause()
+            sensorManager.unregisterListener(sensorEventListener)
+        }
     }
-}
