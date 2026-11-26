@@ -25,6 +25,8 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
     var reps = mutableStateOf(0) // holds rep count
     var wasNear = false // tracks if object was close to sensor
 
+    var isFlat = mutableStateOf(false) //tracks if the phone is flat
+
     private lateinit var sensorManager: SensorManager // provides access to the devices hardware sensore
 
     //handles sensore readings and updates rep progress
@@ -34,14 +36,18 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
                 //current measured distance from the proximity sensor
                 val distance = event.values[0]
 
-                if(distance < event.sensor.maximumRange){
-                wasNear = true //chest is near
-                } else if (wasNear){ // chest went near then far
-                    reps.value = reps.value + 1 // adds one rep and saves it back into reps.value, so the screen updates
+                if (distance < event.sensor.maximumRange) {
+                    wasNear = true //chest is near
+                } else if (wasNear && isFlat.value) { // chest went near then far
+                    reps.value = reps.value + 1 //adds one rep to the rep count
                     wasNear = false
                 }
+            } else if (event?.sensor?.type == Sensor.TYPE_ACCELEROMETER) {
+                val z = event.values[2] // acceleration along the z axis
+                isFlat.value = z > 9 //phone is flat when z accel is greater than 9
             }
         }
+
         //Prints the sensor accuracy when it changes
         override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
             print(accuracy)
@@ -72,6 +78,9 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
                     Text("Exercise: $exercise")
                     Text("Target: $target reps")
 
+                    //shows if the phone is flat
+                    Text(if (isFlat.value) "Phone flat: counting" else "Place phone flat")
+
                     Text("${reps.value}", fontSize = 48.sp) //numbers on screen
 
                     //each cick of the button increase by 1
@@ -99,8 +108,10 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
         }
 
         //checks if sensor exists, then starts listening when screen is visibile
-    } override fun onResume() {
-            super.onResume()
+    }
+
+    override fun onResume() {
+        super.onResume()
         if (sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY) != null) {
             val proximity = sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY)
             sensorManager.registerListener(
@@ -109,11 +120,21 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
                 SensorManager.SENSOR_DELAY_NORMAL
             )
         }
-        }
-
-        //stops listeninng when u leave the screen to save battery
-        override fun onPause() {
-            super.onPause()
-            sensorManager.unregisterListener(sensorEventListener)
+        // checks if accelerometer exists, then starts listening when screen is visibile
+        if (sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null) {
+            val accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+            sensorManager.registerListener(
+                sensorEventListener,
+                accelerometer,
+                SensorManager.SENSOR_DELAY_NORMAL
+            )
         }
     }
+
+    //stops listeninng when u leave the screen to save battery
+    override fun onPause() {
+        super.onPause()
+        sensorManager.unregisterListener(sensorEventListener)
+    }
+}
+
