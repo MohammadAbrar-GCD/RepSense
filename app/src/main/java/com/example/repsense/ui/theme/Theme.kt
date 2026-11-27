@@ -15,7 +15,7 @@ private val DarkColorScheme = darkColorScheme(
     primary = BrightBlue,
     secondary = Lavender,
     tertiary = Pink,
-    background = DarkNavy,
+    background = NightNavy,
     surface = DarkNavy
 )
 

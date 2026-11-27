@@ -12,11 +12,15 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.repsense.ui.theme.RepSenseTheme
 
@@ -67,43 +71,54 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
                 val exercise = intent.getStringExtra("exercise")
                 val target = intent.getIntExtra("target", 0)
 
-
-
-                Column( //stacks all text centrically and vertically
+                Surface( //Fills the screen with the theme's background color
                     modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    color = MaterialTheme.colorScheme.background
                 ) {
-                    //shows exercise and targer reps text
-                    Text("Exercise: $exercise")
-                    Text("Target: $target reps")
 
-                    //shows if the phone is flat
-                    Text(if (isFlat.value) "Phone flat: counting" else "Place phone flat")
 
-                    Text("${reps.value}", fontSize = 48.sp) //numbers on screen
+                    Column( //stacks all text centrically and vertically
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(
+                            12.dp,
+                            Alignment.CenterVertically
+                        ),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        //shows exercise and targer reps text
+                        Text("Exercise: $exercise")
+                        Text("Target: $target reps")
 
-                    //each cick of the button increase by 1
-                    Button(onClick = { reps.value = reps.value + 1 }) {
-                        Text("+1")
-                    }
+                        //shows if the phone is flat
+                        Text(if (isFlat.value) "Phone flat: counting" else "Place phone flat")
 
-                    //pressing finish button brings u back to home screen
-                    Button(onClick = { finish() }) {
-                        Text("Finish")
-                    }
+                        Text("${reps.value}", fontSize = 48.sp) //numbers on screen
 
-                    //Implicent intent clicking button brings u to a youtube video on how to do the exercise
-                    Button(onClick = {
-                        val intent = Intent(
-                            Intent.ACTION_VIEW,
-                            Uri.parse("https://www.youtube.com/watch?v=IODxDxX7oi4")
-                        )
-                        startActivity(intent)
-                    }) {
-                        Text("Watch form guide")
+                        //each cick of the button increase by 1
+                        Button(onClick = { reps.value = reps.value + 1 }) {
+                            Text("+1")
+                        }
+
+                        //pressing finish button brings u back to home screen
+                        Button(onClick = { finish() }) {
+                            Text("Finish")
+                        }
+
+                        //Implicent intent clicking button brings u to a youtube video on how to do the exercise
+                        Button(onClick = {
+                            val intent = Intent(
+                                Intent.ACTION_VIEW,
+                                Uri.parse("https://www.youtube.com/watch?v=IODxDxX7oi4")
+                            )
+                            startActivity(intent)
+                        }) {
+                            Text("Watch form guide")
+                        }
                     }
                 }
+
             }
         }
 
