@@ -2,10 +2,20 @@ package com.example.repsense.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
+//Light mode
+val ElectricBlue = Color(0xFF2541FF)
+val HotPink = Color(0xFFFF2E7E)
+val PaleBlue = Color(0xFFF0F3FF)
+val Ink = Color(0xFF0B1033)
 
-val Navy = Color(0xFF0A2463)
-val Periwinkle = Color(0xFF6C8EF5)
-val LightGrey = Color(0xFFCDD1DB)
-val DarkNavy = Color(0xFF0F1340)
-val Green = Color(0xFF6CC644)
-val Coral = Color(0xFFF96C6C)
+//Dark mode
+val BrightBlue = Color(0xFF4D6BFF)
+val Pink = Color(0xFFFF4F93)
+val NightNavy = Color(0xFF070A1F)
+val DarkNavy = Color(0xFF151A3A)
+val Lavender = Color(0xFFEEF0FF)
+
+
+
+
+

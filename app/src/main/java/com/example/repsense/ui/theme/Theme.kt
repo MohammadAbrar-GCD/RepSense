@@ -12,32 +12,29 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Green,
-    secondary = Coral,
-    tertiary = Color.White,
+    primary = BrightBlue,
+    secondary = Lavender,
+    tertiary = Pink,
     background = DarkNavy,
     surface = DarkNavy
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Periwinkle,
-    secondary = Navy,
-    tertiary = LightGrey
+    primary = ElectricBlue,
+    secondary = Ink,
+    tertiary = HotPink,
+    background = PaleBlue,
+    surface = Color.White,
+    onBackground = Ink,
+    onSurface = Ink
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+
+
 )
 
 @Composable
 fun RepSenseTheme( //isSystemInDarkTheme() or true
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = true,
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
