@@ -99,7 +99,11 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
                         Text("Target: $target reps")
 
                         //shows if the phone is flat
-                        Text(if (isFlat.value) "Phone flat: counting" else "Place phone flat")
+                        Text(if (isFlat.value) "Phone flat: counting" else "Place phone flat",
+                        //Turns pink when phon is not flat
+                        color = if(isFlat.value) MaterialTheme.colorScheme.onBackground
+                                else MaterialTheme.colorScheme.tertiary
+                        )
 
                         //Calculars rep progress capped at 100%
                         val progress = (reps.value.toFloat() / target).coerceAtMost(
