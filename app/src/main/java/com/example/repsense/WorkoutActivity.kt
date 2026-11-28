@@ -1,7 +1,5 @@
 package com.example.repsense
 
-import android.R.attr.fontWeight
-import androidx.compose.ui.text.font.FontWeight
 import android.content.Intent
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -11,10 +9,13 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -22,6 +23,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.PaintingStyle.Companion.Stroke
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.repsense.ui.theme.RepSenseTheme
@@ -96,12 +101,46 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
                         //shows if the phone is flat
                         Text(if (isFlat.value) "Phone flat: counting" else "Place phone flat")
 
-                        Text(
-                            "${reps.value}",
-                            fontSize = 72.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                            )
+                        //Calculars rep progress capped at 100%
+                        val progress = (reps.value.toFloat() / target).coerceAtMost(
+                            1f
+                        )
+                        //picks the main theme color
+                        val ringColour = MaterialTheme.colorScheme.primary
+
+                        //Stacks the progress ring and the rep text on top of each other
+                        Box(contentAlignment = Alignment.Center) {
+                            //Draw rep progress ring
+                            Canvas(modifier = Modifier.size(220.dp)) {
+                                //Light background circle
+                                drawCircle(
+                                    color = ringColour.copy(alpha = 0.2f),
+                                    style = Stroke(width = 20.dp.toPx())
+                                )
+                                //Birght progress circle that fills up as reps go up
+                                drawArc(
+                                    color = ringColour,
+                                    startAngle = -90f,
+                                    sweepAngle = 360 * progress,
+                                    useCenter = false,
+                                    style = Stroke(
+                                        width = 20.dp.toPx(),
+                                        cap = StrokeCap.Round
+                                    )
+                                )
+                            }
+                            // centers the rep number and targe inside the ring
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    "${reps.value}",
+                                    fontSize = 72.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text("of $target reps")
+                            }
+                        }
+
                         //numbers on screen
                         //each cick of the button increase by 1
                         Button(onClick = { reps.value = reps.value + 1 }) {
