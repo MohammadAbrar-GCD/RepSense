@@ -1,5 +1,8 @@
 package com.example.repsense
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Scaffold
@@ -10,6 +13,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.resolveDefaults
 
 @Composable
 fun NavigationScreen() { // functions lets you navigate to other screens
@@ -17,17 +25,48 @@ fun NavigationScreen() { // functions lets you navigate to other screens
 
     Scaffold(bottomBar = {
         BottomAppBar {
-            Button(onClick = { navController.navigate("home") }) {
-                Text("Home")
-            }
-            Button(onClick = { navController.navigate("progress") }) {
-                Text("Progress")
-            }
-            Button(onClick = { navController.navigate("settings") }) {
-                Text("Settings")
-            }
-            Button(onClick = { navController.navigate("history") }) {
-                Text("History")
+
+            //Naviation using icons evenly spaced out
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                //Home icon
+                IconButton(onClick = { navController.navigate("home") }) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_home),
+                        contentDescription = "Home",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+                //Progress icon
+
+                IconButton(onClick = { navController.navigate("progress") }) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_progress),
+                        contentDescription = "Progress",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                //Settings
+                IconButton(onClick = { navController.navigate("settings") }) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_settings),
+                        contentDescription = "Settings",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                //History Icon
+                IconButton(onClick = { navController.navigate("history") }) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_history),
+                        contentDescription = "History",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+
             }
         }
     }) { innerPadding ->
