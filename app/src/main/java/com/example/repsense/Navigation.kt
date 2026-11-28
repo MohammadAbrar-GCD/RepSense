@@ -39,6 +39,16 @@ fun NavigationScreen() { // functions lets you navigate to other screens
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
+
+                //History Icon
+                IconButton(onClick = { navController.navigate("history") }) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_history),
+                        contentDescription = "History",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+
                 //Progress icon
 
                 IconButton(onClick = { navController.navigate("progress") }) {
@@ -57,16 +67,7 @@ fun NavigationScreen() { // functions lets you navigate to other screens
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
-
-                //History Icon
-                IconButton(onClick = { navController.navigate("history") }) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_history),
-                        contentDescription = "History",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-
+                
             }
         }
     }) { innerPadding ->
