@@ -1,5 +1,7 @@
 package com.example.repsense
 
+import android.R.attr.fontWeight
+import androidx.compose.ui.text.font.FontWeight
 import android.content.Intent
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -94,8 +96,13 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
                         //shows if the phone is flat
                         Text(if (isFlat.value) "Phone flat: counting" else "Place phone flat")
 
-                        Text("${reps.value}", fontSize = 48.sp) //numbers on screen
-
+                        Text(
+                            "${reps.value}",
+                            fontSize = 72.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                            )
+                        //numbers on screen
                         //each cick of the button increase by 1
                         Button(onClick = { reps.value = reps.value + 1 }) {
                             Text("+1")
