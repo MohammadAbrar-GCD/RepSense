@@ -20,7 +20,8 @@ private val DarkColorScheme = darkColorScheme(
     surface = DarkNavy,
     onPrimary = Color.White,
     onBackground = Lavender,
-    onSurface = Lavender
+    onSurface = Lavender,
+    surfaceVariant = DarkNavy
 )
 //color schemes for light mode
 private val LightColorScheme = lightColorScheme(
@@ -30,10 +31,8 @@ private val LightColorScheme = lightColorScheme(
     background = PaleBlue,
     surface = Color.White,
     onBackground = Ink,
-    onSurface = Ink
-
-
-
+    onSurface = Ink,
+    surfaceVariant = Color.White
 )
 
 @Composable
