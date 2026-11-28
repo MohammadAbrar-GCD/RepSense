@@ -41,7 +41,7 @@ fun HomeScreen(navController: NavController){
     var exercise by rememberSaveable{mutableStateOf("Push-ups")}
 
     //list of exercise avaliable to be chosen
-    val exercises = listOf("Push-ups","Knee","Diamond")
+    val exercises = listOf("Push-ups","Knee Push-up","Diamond Push-up")
 
 
     // Full screen allows everything to be in the middle of the screen
@@ -113,7 +113,7 @@ fun HomeScreen(navController: NavController){
 
         //When u press start workout button it brings you to the workout activity screen
         Button(modifier = Modifier.fillMaxWidth(), onClick = {  val intent = Intent(context, WorkoutActivity::class.java)
-            intent.putExtra("exercise", "exercise")
+            intent.putExtra("exercise", exercise)
             intent.putExtra("target", target)
             context.startActivity(intent)
         }) {
