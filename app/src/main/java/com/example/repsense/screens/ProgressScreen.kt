@@ -1,4 +1,4 @@
-package com.example.repsense
+package com.example.repsense.screens
 
 
 import androidx.compose.foundation.layout.Arrangement

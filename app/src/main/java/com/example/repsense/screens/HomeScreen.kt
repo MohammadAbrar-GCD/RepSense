@@ -1,8 +1,7 @@
-package com.example.repsense
+package com.example.repsense.screens
 
 
 import android.content.Intent
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonDefaults.buttonColors
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.repsense.WorkoutActivity
 
 @Composable //The home where the user selects exercise
 fun HomeScreen(navController: NavController){
@@ -73,7 +72,7 @@ fun HomeScreen(navController: NavController){
                     modifier = Modifier.weight(1f),
                     onClick = {exercise = option},
                     //Highlights selected exercise and unlightlights unselected ones
-                    colors = ButtonDefaults.buttonColors(
+                    colors = buttonColors(
                         containerColor = if (exercise == option) MaterialTheme.colorScheme.primary
                                          else MaterialTheme.colorScheme.surface,
                         contentColor = if (exercise == option) Color.White

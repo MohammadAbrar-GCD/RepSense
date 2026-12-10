@@ -1,4 +1,4 @@
-package com.example.repsense
+package com.example.repsense.navigation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -15,6 +15,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.repsense.screens.HistoryScreen
+import com.example.repsense.screens.HomeScreen
+import com.example.repsense.screens.ProgressScreen
+import com.example.repsense.R
+import com.example.repsense.screens.SettingsScreen
 
 @Composable
 fun NavigationScreen() { // functions lets you navigate to other screens
