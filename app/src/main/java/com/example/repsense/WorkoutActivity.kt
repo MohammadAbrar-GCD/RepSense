@@ -1,6 +1,9 @@
 package com.example.repsense
 
+import android.content.ContentValues
+
 import android.content.Intent
+import android.database.sqlite.SQLiteDatabase
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -29,6 +32,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.repsense.database.DatabaseManager
 import com.example.repsense.ui.theme.RepSenseTheme
 
 class WorkoutActivity : ComponentActivity() { //separate screen when you press start workout
@@ -39,6 +43,11 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
     var isFlat = mutableStateOf(false) //tracks if the phone is flat
 
     private lateinit var sensorManager: SensorManager // provides access to the devices hardware sensore
+
+    //set up and open the workouts database
+    private lateinit var databaseManager: DatabaseManager
+    //write new workout rows into the database
+    private lateinit var database: SQLiteDatabase
 
     //handles sensore readings and updates rep progress
     private val sensorEventListener: SensorEventListener = object : SensorEventListener {
@@ -70,6 +79,10 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
         super.onCreate(savedInstanceState)
         //initialise the sensor when the actiity is created
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
+
+        //Creates the database helper and opens the database
+        databaseManager = DatabaseManager(this, "repsense.db", null, 1)
+        database = databaseManager.writableDatabase
         setContent {
             RepSenseTheme { //applies colours and fonts
 
@@ -133,7 +146,7 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
                                     )
                                 )
                             }
-                            // centers the rep number and targe inside the ring
+                            // Centers the rep number and targe inside the ring
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
                                     "${reps.value}",
@@ -145,14 +158,17 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
                             }
                         }
 
-                        //numbers on screen
-                        //each cick of the button increase by 1
+                        //Numbers on screen
+                        //Each cick of the button increase by 1
                         Button(onClick = { reps.value = reps.value + 1 }) {
                             Text("+1")
                         }
 
-                        //pressing finish button brings u back to home screen
-                        Button(onClick = { finish() }) {
+                        //Pressing finish button brings u back to home screen
+                        Button(onClick = {
+                            if (reps.value > 0) saveWorkout(exercise, target)
+                            finish()
+                        }) {
                             Text("Finish")
                         }
 
@@ -172,7 +188,7 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
             }
         }
 
-        //checks if sensor exists, then starts listening when screen is visibile
+        //Checks if sensor exists, then starts listening when screen is visibile
     }
 
     override fun onResume() {
@@ -196,10 +212,24 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
         }
     }
 
-    //stops listeninng when u leave the screen to save battery
+    //Stops listeninng when u leave the screen to save battery
     override fun onPause() {
         super.onPause()
         sensorManager.unregisterListener(sensorEventListener)
     }
+
+    //Saves the finished workout into the database
+    private fun saveWorkout(exercise: String?, target: Int) {
+        //Puts the workout details into a row to insert
+        val row: ContentValues = ContentValues().apply {
+            put("Date", System.currentTimeMillis())
+            put("Exercise", exercise)
+            put("Reps", reps.value)
+            put("Target", target)
+        }
+        //Adds the row into the Workouts table
+        database.insert("Workouts", null, row)
+    }
+
 }
 
