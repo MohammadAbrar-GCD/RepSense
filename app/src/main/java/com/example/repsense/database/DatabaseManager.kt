@@ -20,6 +20,29 @@ class DatabaseManager(context: Context, name: String,
         p0?.execSQL(createCommand)
     }
 
+    //Reads all saved workouts from the database
+    fun getAllWorkouts(): List<Workout> {
+        //Holds the list of workouts we read back
+        val workouts = mutableListOf<Workout>()
+        //Queries the Workouts table ordered by newest date first
+        val cursor = readableDatabase.query(
+            "Workouts",
+            arrayOf("Id", "Date", "Exercise", "Reps", "Target"),
+            null, null, null, null,
+            "Date DESC"
+        )
+        // Loops through each row and turns it into a Workout object
+        while (cursor.moveToNext()) {
+            workouts.add(
+                Workout(cursor.getInt(0), cursor.getLong(1), cursor.getString(2),
+                    cursor.getInt(3), cursor.getInt(4))
+            )
+        }
+        //Closes the cursor to free up database resources
+        cursor.close()
+        return workouts
+    }
+
     // creates the Workouts table with id, date, exercise, reps, and target columns
     private val createCommand = "CREATE TABLE Workouts(Id INTEGER PRIMARY KEY AUTOINCREMENT, Date INTEGER, Exercise TEXT, Reps INTEGER, Target INTEGER)"
     // deletes the Workouts table
