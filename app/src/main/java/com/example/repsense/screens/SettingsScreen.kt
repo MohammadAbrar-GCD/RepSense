@@ -17,29 +17,39 @@ import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.repsense.database.SettingsManager
 
 @Composable //The settings page
 fun SettingsScreen(navController: NavController){
 
+    //Gets current Android context for accessing settings
+    val context = LocalContext.current
+    //Creates and remembers a SettingsManager instance
+    val settings = remember { SettingsManager(context) }
+
     //stores daily rep goal
-    var goal by rememberSaveable {mutableStateOf("60") }
-    //stores the selected countdown duration
-    var countdown by rememberSaveable {mutableStateOf(3)}
-    //list of options for the countdown duration
-    val countdowns = listOf(3,5,10)
-    //Tracts if vibration is enabled
-    var vibrate by rememberSaveable{mutableStateOf(true)}
-    //Tracks if the screen is awake during workouts
-    var keepAwake by rememberSaveable {mutableStateOf(true)}
+    var goal by rememberSaveable { mutableStateOf(settings.getData("goal", "60")) }
+//stores the selected countdown duration
+    var countdown by rememberSaveable { mutableStateOf(settings.getData("countdown", "3").toInt()) }
+//list of options for the countdown duration
+    val countdowns = listOf(3, 5, 10)
+//Tracks if vibration is enabled
+    var vibrate by rememberSaveable { mutableStateOf(settings.getData("vibrate", "true").toBoolean()) }
+//Tracks if the screen is awake during workouts
+    var keepAwake by rememberSaveable { mutableStateOf(settings.getData("keepAwake", "true").toBoolean()) }
+
+
 
     //vertical layout for Settings page
     Column(
@@ -70,7 +80,7 @@ fun SettingsScreen(navController: NavController){
                 //holds daily goal settings
                 TextField(
                     value = goal,
-                    onValueChange = { goal = it},
+                    onValueChange = { goal = it; settings.saveData("goal", it) },
                     singleLine = true,
                     modifier = Modifier.width(100.dp)
                 )
@@ -93,7 +103,7 @@ fun SettingsScreen(navController: NavController){
                     for(option in countdowns){
                         Button(
                             modifier = Modifier.weight(1f),
-                            onClick = { countdown = option},
+                            onClick = { countdown = option; settings.saveData("countdown", option.toString())},
                             //Highlights selected button for countdowns
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = if (countdown == option) MaterialTheme.colorScheme.primary
@@ -122,7 +132,7 @@ fun SettingsScreen(navController: NavController){
                 Text("Vibrate on each rep")
                 Switch(
                     checked = vibrate,
-                    onCheckedChange = { vibrate = it}
+                    onCheckedChange = { vibrate = it; settings.saveData("vibrate", it.toString()) }
                     )
             }
         }
@@ -135,7 +145,7 @@ fun SettingsScreen(navController: NavController){
             ) {
                 Text("Keep screen awake")
                 Switch(checked = keepAwake,
-                    onCheckedChange = { keepAwake = it}
+                    onCheckedChange = {  keepAwake = it; settings.saveData("keepAwake", it.toString()) }
                 )
             }
         }
