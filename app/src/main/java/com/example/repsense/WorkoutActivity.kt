@@ -9,7 +9,11 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
@@ -33,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.repsense.database.DatabaseManager
+import com.example.repsense.database.SettingsManager
 import com.example.repsense.ui.theme.RepSenseTheme
 
 class WorkoutActivity : ComponentActivity() { //separate screen when you press start workout
@@ -42,10 +47,13 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
 
     var isFlat = mutableStateOf(false) //tracks if the phone is flat
 
+    private var vibrateOn = true // Tracks if the viberations is enabled during a workout
+
     private lateinit var sensorManager: SensorManager // provides access to the devices hardware sensore
 
     //set up and open the workouts database
     private lateinit var databaseManager: DatabaseManager
+
     //write new workout rows into the database
     private lateinit var database: SQLiteDatabase
 
@@ -60,6 +68,7 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
                     wasNear = true //chest is near
                 } else if (wasNear && isFlat.value) { // chest went near then far
                     reps.value = reps.value + 1 //adds one rep to the rep count
+                    vibrate()
                     wasNear = false
                 }
             } else if (event?.sensor?.type == Sensor.TYPE_ACCELEROMETER) {
@@ -83,6 +92,18 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
         //Creates the database helper and opens the database
         databaseManager = DatabaseManager(this, "repsense.db", null, 1)
         database = databaseManager.writableDatabase
+
+        // Gets saved settings
+        val settings = SettingsManager(this)
+
+        // Checks if vibrate is turned on
+        vibrateOn = settings.getData("vibrate", "true").toBoolean()
+
+        // Keeps screen on if setting is enabled
+        if (settings.getData("keepAwake", "true").toBoolean()) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+
         setContent {
             RepSenseTheme { //applies colours and fonts
 
@@ -112,10 +133,11 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
                         Text("Target: $target reps")
 
                         //shows if the phone is flat
-                        Text(if (isFlat.value) "Phone flat: counting" else "Place phone flat",
-                        //Turns pink when phon is not flat
-                        color = if(isFlat.value) MaterialTheme.colorScheme.onBackground
-                                else MaterialTheme.colorScheme.tertiary
+                        Text(
+                            if (isFlat.value) "Phone flat: counting" else "Place phone flat",
+                            //Turns pink when phon is not flat
+                            color = if (isFlat.value) MaterialTheme.colorScheme.onBackground
+                            else MaterialTheme.colorScheme.tertiary
                         )
 
                         //Calculars rep progress capped at 100%
@@ -189,6 +211,8 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
         }
 
         //Checks if sensor exists, then starts listening when screen is visibile
+
+
     }
 
     override fun onResume() {
@@ -231,5 +255,25 @@ class WorkoutActivity : ComponentActivity() { //separate screen when you press s
         database.insert("Workouts", null, row)
     }
 
+    //Vibrates phone if vibrate is enabled
+    private fun vibrate() {
+        if (vibrateOn) {
+            // gets the vibrate service
+            val vibrator = getSystemService(VIBRATOR_SERVICE) as Vibrator
+            // Uses the newer vibration method on Android
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                vibrator.vibrate(
+                    VibrationEffect.createOneShot(
+                        100,
+                        VibrationEffect.DEFAULT_AMPLITUDE
+                    )
+                )
+            } else {
+                vibrator.vibrate(100)
+            }
+        }
+    }
+
 }
+
 
